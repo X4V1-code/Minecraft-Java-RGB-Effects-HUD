@@ -1,0 +1,58 @@
+package dev.xavi.rainbowhud;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.render.state.ItemGuiElementRenderState;
+import java.awt.Color;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
+public final class ItemTracker {
+ private record Slot(int region,int x,int y){}
+ private static final class Entry { ItemStack stack;long since,lastSeen;Entry(ItemStack s,long n){stack=s.copy();since=lastSeen=n;} }
+ private record TextureEntry(Identifier id,long since,long lastSeen){}
+ private static final Map<Slot,TextureEntry> textures=new HashMap<>();
+ private static final Map<Slot,Entry> entries=new HashMap<>();
+ private static final Set<Slot> seen=new HashSet<>();
+ private static Object world;
+ public static void begin(int region){
+  Object current=MinecraftClient.getInstance().world;
+  if(current!=world){entries.clear();textures.clear();seen.clear();world=current;}
+  seen.removeIf(k->k.region==region);
+ }
+ public static void end(int region){entries.keySet().removeIf(k->k.region==region&&!seen.contains(k));textures.keySet().removeIf(k->k.region==region&&!seen.contains(k));}
+ public static int tint(ItemStack stack,ItemGuiElementRenderState state){
+  ItemTintAccess access=(ItemTintAccess)(Object)state;access.rainbowhud$setItemWave(false);
+  int region=HudColors.itemRegion();if(region==0||stack.isEmpty())return -1;
+  int alpha=HudColors.companionItemOpacity(); int base=HudColors.apply(-1,0xffffff,alpha);
+  if(!HudColors.itemRainbowEnabled(region))return base;
+  var m=state.pose();int x=Math.round(m.m00()*state.x()+m.m10()*state.y()+m.m20());int y=Math.round(m.m01()*state.x()+m.m11()*state.y()+m.m21());
+  Slot slot=new Slot(region,x,y);seen.add(slot);long now=System.nanoTime();Entry entry=entries.get(slot);
+  if(entry==null||now-entry.lastSeen>1_000_000_000L||!ItemStack.areItemsAndComponentsEqual(entry.stack,stack)){entries.put(slot,new Entry(stack,now));return base;}
+  entry.lastSeen=now;double seconds=(now-entry.since)/1e9-HudConfig.settings.staticItemDelaySeconds();if(seconds<0)return base;
+  float hue=(float)((seconds/Math.max(1,HudConfig.settings.cycleSeconds))%1.0);float sat=HudConfig.settings.itemRainbowStrength/100f*(float)Math.min(1,seconds/.8);
+  if(Lighting.wave()||Lighting.image()&&ImagePattern.available(HudConfig.ImageZone.ITEM)){
+   access.rainbowhud$setItemWave(true);return WavePattern.encodeItemStrength(base,sat);
+  }
+  return HudColors.apply(base,Lighting.itemTint(hue,sat,x+8,y+8,(float)Math.min(1,seconds/.8)),100);
+ }
+
+ private static double textureAge(Identifier id,int x,int y){
+  if(!HudColors.itemRainbowEnabled(2))return -1;
+  Slot slot=new Slot(2,x,y);seen.add(slot);long now=System.nanoTime();TextureEntry old=textures.get(slot);
+  if(old==null||!old.id.equals(id)||now-old.lastSeen>1_000_000_000L){textures.put(slot,new TextureEntry(id,now,now));return -1;}
+  textures.put(slot,new TextureEntry(id,old.since,now));
+  return (now-old.since)/1e9-HudConfig.settings.staticItemDelaySeconds();
+ }
+ public static float textureWaveStrength(Identifier id,int x,int y){
+  double seconds=textureAge(id,x,y);
+  return seconds<0?-1f:HudConfig.settings.itemRainbowStrength/100f*(float)Math.min(1,seconds/.8);
+ }
+ public static int textureTint(Identifier id,int x,int y,int original){
+  int base=HudColors.apply(original,0xffffff,HudColors.companionItemOpacity());
+  double seconds=textureAge(id,x,y);if(seconds<0)return base;
+  float h=(float)((seconds/Math.max(1,HudConfig.settings.cycleSeconds))%1.0);
+  return HudColors.apply(base,Lighting.itemTint(h,HudConfig.settings.itemRainbowStrength/100f*(float)Math.min(1,seconds/.8),x+8,y+8,(float)Math.min(1,seconds/.8)),100);
+ }
+}

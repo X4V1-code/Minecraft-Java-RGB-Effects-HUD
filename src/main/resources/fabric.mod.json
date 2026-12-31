@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "rainbow_hud",
+  "version": "${version}",
+  "name": "RGB Effects HUD",
+  "description": "Rainbow cycle, solid colour, moving RGB wave, reactive keypress, breathing and custom image lighting and independent opacity controls for the in-game HUD.",
+  "authors": [
+    "Xavi"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.xavi.rainbowhud.RainbowHud"
+    ],
+    "modmenu": [
+      "dev.xavi.rainbowhud.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "rainbow_hud.mixins.json",
+    "rainbow_hud.compat.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cloth-config": ">=21.11.0"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "statuseffecttimer": "*",
+    "totemtweaks": "*",
+    "totemcounter": "*",
+    "ukus-armor-hud": "*",
+    "crosshairaddons": "*",
+    "replaymod": "*",
+    "betterf3": "*"
+  },
+  "icon": "assets/rainbow_hud/icon.png"
+}

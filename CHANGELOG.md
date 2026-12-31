@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.2.1
+- Marked Custom Images and the Custom image RGB mode as **Not working yet**.
+- Prepared a portable source repository and added MIT licensing.
+
+## 1.2.0
+- Added experimental per-region custom image controls.
+- Fixed the moving RGB gradient on vanilla HUD sprites, including hearts, hunger, hotbar and crosshair.
+
+## 1.1.2
+- Renamed Rainbow HUD to RGB Effects HUD.
+- Extended per-pixel gradients to item icons and supported custom crosshairs.
+
+## 1.1.1–1.1.0
+- Added static, moving gradient, reactive and breathing lighting modes under RGB Mode.
+
+Earlier releases added per-element opacity and RGB toggles, companion-mod integrations, brightness-aware chat text, player-list effects, recording-indicator fade and F3/BetterF3 controls.

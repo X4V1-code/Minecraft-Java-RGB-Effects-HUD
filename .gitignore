@@ -1,0 +1,57 @@
+# Gradle, Loom, and compiler outputs
+/.gradle/
+/build/
+/out/
+/bin/
+*.class
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
+/.mixin.out/
+
+# Private local Minecraft/launcher data and test instances
+/run/
+/run-*/
+/run_*/
+/config/
+/logs/
+/backups/
+/crash-reports/
+/saves/
+/screenshots/
+/mods/
+/resourcepacks/
+/shaderpacks/
+/replay_recordings/
+/.minecraft/
+/instance-data/
+/local.properties
+*.log
+*.log.gz
+*.zip
+*.mcpr
+*.mcpr.tmp
+*.tmp
+
+# Secrets and personal machine settings
+.env
+.env.*
+*.pem
+*.p12
+*.key
+**/launcher_accounts.json
+**/launcher_profiles.json
+**/account*.json
+**/auth*.json
+**/tokens.json
+**/secrets.json
+
+# Editors and operating systems
+/.idea/
+/.vscode/
+/.settings/
+*.iml
+.project
+.classpath
+.DS_Store
+Thumbs.db
+*~

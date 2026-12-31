@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "dev.xavi.rainbowhud.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "InGameHudMixin",
+    "DrawContextMixin",
+    "TextStateMixin",
+    "GuiStateMixin",
+    "KeyboardMixin",
+    "ChatHudMixin",
+    "PlayerListMixin",
+    "ItemStateMixin",
+    "GuiRendererMixin",
+    "SpecialGuiRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
