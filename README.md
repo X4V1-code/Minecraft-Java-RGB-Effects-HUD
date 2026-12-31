@@ -43,3 +43,6 @@ If multiple Java versions are installed, set `JAVA_HOME` to your JDK 21 installa
 ## License
 
 [MIT](LICENSE). RGB Effects HUD is an independent mod and isn't affiliated with Mojang or Microsoft.
+
+## DISCLAIMER
+This was made primarily with AI
