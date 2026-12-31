@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2
+- Fixed unchanged armor item lighting in uku's Armor HUD: durability changes and widget movement no longer restart the RGB delay. Replacing or removing equipment still resets the timer.
+
 ## 1.2.1
 - Marked Custom Images and the Custom image RGB mode as **Not working yet**.
 - Prepared a portable source repository and added MIT licensing.

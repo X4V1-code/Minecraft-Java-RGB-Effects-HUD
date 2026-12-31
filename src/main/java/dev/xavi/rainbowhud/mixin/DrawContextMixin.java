@@ -65,6 +65,6 @@ public abstract class DrawContextMixin {
  private RenderPipeline rainbowhud$waveFillPipeline(RenderPipeline pipeline){return HudColors.waveFill()?WavePattern.pipeline(pipeline):ImagePattern.pipeline(pipeline,HudColors.imageFillZone());}
  @WrapOperation(method="drawItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;III)V",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/render/state/GuiRenderState;addItem(Lnet/minecraft/client/gui/render/state/ItemGuiElementRenderState;)V"))
  private void rainbowhud$trackItem(GuiRenderState state,ItemGuiElementRenderState item,Operation<Void> original,LivingEntity entity,World world,ItemStack stack,int x,int y,int seed){
-  ((ItemTintAccess)(Object)item).rainbowhud$setTint(ItemTracker.tint(stack,item));original.call(state,item);
+  ((ItemTintAccess)(Object)item).rainbowhud$setTint(ItemTracker.tint(stack,item,entity,seed));original.call(state,item);
  }
 }
