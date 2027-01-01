@@ -44,16 +44,21 @@ public final class ImagePattern {
     c.view=device.createTextureView(c.texture);
     c.uniform=device.createBuffer(()->"HUD image settings "+zone.label,GpuBuffer.USAGE_UNIFORM|GpuBuffer.USAGE_COPY_DST,32);
    }
+   // First-use item pipelines may be created after GuiRenderer's frame hook.
+   // Always initialise the UBO before the first draw, not on the following frame.
+   var client=MinecraftClient.getInstance();
+   if(client!=null&&client.getWindow()!=null){var window=client.getWindow();update(c,setting,window.getFramebufferWidth(),window.getFramebufferHeight(),(float)window.getScaleFactor());}
    return c;
   }catch(Exception e){c.close();c.view=null;c.texture=null;c.uniform=null;c.image=null;LoggerFactory.getLogger("RGB Effects HUD").warn("Image unavailable for {}: {}",zone.label,e.getMessage());return null;}
  }
  public static boolean available(HudConfig.ImageZone zone){return get(zone)!=null;}
  public static RenderPipeline pipeline(RenderPipeline original,HudConfig.ImageZone zone){
-  if(original instanceof ImagePipeline||!available(zone))return original;
+  if(original instanceof ImagePipeline||zone==null)return original;
   String shader;
   if(original==RenderPipelines.GUI_TEXTURED)shader="image_texture";
   else if(original==RenderPipelines.GUI)shader="image_color";
   else return original;
+  if(!available(zone))return original;
   return PIPES.computeIfAbsent(new Key(original,zone,shader),k->new ImagePipeline(k.base,k.zone,k.shader));
  }
  public static RenderPipeline itemPipeline(RenderPipeline original){
@@ -75,20 +80,23 @@ public final class ImagePattern {
  private static List<String> samplers(RenderPipeline base){var s=new ArrayList<>(base.getSamplers());s.add("ImageSampler");return s;}
  private static List<RenderPipeline.UniformDescription> uniforms(RenderPipeline base){var u=new ArrayList<>(base.getUniforms());u.add(new RenderPipeline.UniformDescription("ImageParams",UniformType.UNIFORM_BUFFER));return u;}
  public static void prepareFrame(){
-  if(CACHE.isEmpty())return;
+  if(CACHE.isEmpty()||!Lighting.image()||!HudConfig.settings.enabled)return;
+  var client=MinecraftClient.getInstance();if(client==null||client.getWindow()==null)return;
+  var window=client.getWindow();prepareFrame(window.getFramebufferWidth(),window.getFramebufferHeight(),(float)window.getScaleFactor());
+ }
+ static void prepareFrame(float w,float h,float scale){
   if(!Lighting.image()||!HudConfig.settings.enabled)return;
-  var window=MinecraftClient.getInstance().getWindow();
-  float w=window.getFramebufferWidth(),h=window.getFramebufferHeight(),scale=(float)window.getScaleFactor();
-  for(var e:CACHE.entrySet()){
-   Cache c=e.getValue();if(c.view==null)continue;
-   var setting=HudConfig.settings.image(e.getKey());float strength=setting.strength/100f,tileW=setting.tileSize*scale,tileH=tileW*c.image.getHeight()/(float)c.image.getWidth(),placement=setting.placement.ordinal();
-   if(strength==c.lastStrength&&w==c.lastW&&h==c.lastH&&tileW==c.lastTileW&&tileH==c.lastTileH&&placement==c.lastPlacement)continue;
-   try(var stack=MemoryStack.stackPush()){
-    ByteBuffer b=stack.malloc(32);b.putFloat(strength).putFloat(tileW).putFloat(tileH).putFloat(placement).putFloat(w).putFloat(h).putFloat(0).putFloat(0).flip();
-    RenderSystem.getDevice().createCommandEncoder().writeToBuffer(c.uniform.slice(),b);
-   }
-   c.lastStrength=strength;c.lastW=w;c.lastH=h;c.lastTileW=tileW;c.lastTileH=tileH;c.lastPlacement=placement;
+  for(var e:CACHE.entrySet())if(e.getValue().view!=null)update(e.getValue(),HudConfig.settings.image(e.getKey()),w,h,scale);
+ }
+ private static void update(Cache c,HudConfig.ImageSettings setting,float w,float h,float scale){
+  w=Math.max(1,w);h=Math.max(1,h);scale=Math.max(1,scale);
+  float strength=setting.strength/100f,tileW=setting.tileSize*scale,tileH=tileW*c.image.getHeight()/(float)c.image.getWidth(),placement=setting.placement.ordinal();
+  if(strength==c.lastStrength&&w==c.lastW&&h==c.lastH&&tileW==c.lastTileW&&tileH==c.lastTileH&&placement==c.lastPlacement)return;
+  try(var stack=MemoryStack.stackPush()){
+   ByteBuffer b=stack.malloc(32);b.putFloat(strength).putFloat(tileW).putFloat(tileH).putFloat(placement).putFloat(w).putFloat(h).putFloat(0).putFloat(0).flip();
+   RenderSystem.getDevice().createCommandEncoder().writeToBuffer(c.uniform.slice(),b);
   }
+  c.lastStrength=strength;c.lastW=w;c.lastH=h;c.lastTileW=tileW;c.lastTileH=tileH;c.lastPlacement=placement;
  }
  public static void bind(RenderPass pass,RenderPipeline pipeline){
   if(pipeline instanceof ImagePipeline ip){
@@ -103,7 +111,8 @@ public final class ImagePattern {
  public static int sampleCrosshair(float x,float y,int original){
   Cache c=get(HudConfig.ImageZone.CROSSHAIR);if(c==null)return original;
   var s=HudConfig.settings.image(HudConfig.ImageZone.CROSSHAIR);
-  var window=MinecraftClient.getInstance().getWindow();
+  var client=MinecraftClient.getInstance();if(client==null||client.getWindow()==null)return original;
+  var window=client.getWindow();
   float u,v;
   if(s.placement==HudConfig.ImagePlacement.SCREEN){u=x/Math.max(1,window.getScaledWidth());v=y/Math.max(1,window.getScaledHeight());}
   else{u=x/Math.max(1,s.tileSize);v=y/Math.max(1,s.tileSize*c.image.getHeight()/(float)c.image.getWidth());u-=(float)Math.floor(u);v-=(float)Math.floor(v);}

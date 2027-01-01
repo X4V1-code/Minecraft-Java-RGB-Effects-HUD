@@ -8,6 +8,7 @@ import java.util.Iterator;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
+import com.twelvemonkeys.imageio.plugins.webp.WebPImageReaderSpi;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.LoggerFactory;
 
@@ -17,13 +18,17 @@ public final class ImageFiles {
  public static Path resolve(String path){Path p=Path.of(path);return p.isAbsolute()?p:directory().resolve(p);}
  public static String display(String path){if(path==null||path.isBlank())return "";try{return resolve(path).toString();}catch(Exception ex){return path;}}
  public static BufferedImage read(Path path)throws IOException{
-  if(!Files.isRegularFile(path)||Files.size(path)>32L*1024*1024)throw new IOException("Choose a PNG, JPG, JPEG, GIF or BMP image under 32 MB.");
+  if(!Files.isRegularFile(path)||Files.size(path)>32L*1024*1024)throw new IOException("Choose a WebP, PNG, JPG, JPEG, GIF or BMP image under 32 MB.");
   try(ImageInputStream stream=ImageIO.createImageInputStream(path.toFile())){
    if(stream==null)throw new IOException("Unable to open image");
-   Iterator<ImageReader> readers=ImageIO.getImageReaders(stream);if(!readers.hasNext())throw new IOException("Unsupported image");
-   ImageReader reader=readers.next();
+   // Explicit SPI selection avoids ImageIO context-class-loader discovery issues with nested Fabric JARs.
+   ImageReader reader;
+   var webp=new WebPImageReaderSpi();
+   boolean isWebp=webp.canDecodeInput(stream);stream.seek(0);
+   if(isWebp)reader=webp.createReaderInstance();
+   else{Iterator<ImageReader> readers=ImageIO.getImageReaders(stream);if(!readers.hasNext())throw new IOException("Unsupported image format");reader=readers.next();}
    try{
-    reader.setInput(stream,true,true);int w=reader.getWidth(0),h=reader.getHeight(0);
+    reader.setInput(stream,false,true);int w=reader.getWidth(0),h=reader.getHeight(0);
     if(w<1||h<1||w>4096||h>4096)throw new IOException("Maximum image dimensions are 4096 × 4096.");
     BufferedImage input=reader.read(0);
     double factor=Math.min(1.0,1024.0/Math.max(w,h));
@@ -45,7 +50,7 @@ public final class ImageFiles {
    Path source=resolve(selected).toAbsolutePath().normalize();
    String filename=zone.name().toLowerCase(java.util.Locale.ROOT)+".png";
    Path dest=directory().resolve(filename).toAbsolutePath().normalize();
-   if(source.equals(dest)&&Files.isRegularFile(dest))return filename;
+   if(source.equals(dest)&&Files.isRegularFile(dest)){ImagePattern.invalidate(zone);return filename;}
    BufferedImage image=read(source);
    Files.createDirectories(dest.getParent());tmp=Files.createTempFile(dest.getParent(),"import-",".png");
    try{if(!ImageIO.write(image,"PNG",tmp.toFile()))throw new IOException("PNG encoder unavailable");}finally{image.flush();}

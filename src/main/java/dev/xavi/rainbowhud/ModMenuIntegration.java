@@ -30,8 +30,8 @@ public final class ModMenuIntegration implements ModMenuApi {
   lighting.addEntry(e.startColorField(Text.literal("Breathing solid colour"),s.breathingColor).setDefaultValue(0x44d62c).setSaveConsumer(v->s.breathingColor=v).build());
   lighting.addEntry(e.startIntSlider(Text.literal("Breathing period (seconds)"),s.breathingSeconds,1,60).setDefaultValue(4).setSaveConsumer(v->s.breathingSeconds=v).build());
   lighting.addEntry(e.startIntSlider(Text.literal("Breathing minimum brightness (%)"),s.breathingMinBrightness,0,100).setDefaultValue(25).setSaveConsumer(v->s.breathingMinBrightness=v).build());
-  var images=builder.getOrCreateCategory(Text.literal("Custom Images (Not working yet)"));
-  images.addEntry(e.startTextDescription(Text.literal("Not working yet: custom images are an experimental feature. Each region has an independent local PNG/JPG/GIF/BMP image. Leave a path blank to keep the original appearance.")).build());
+  var images=builder.getOrCreateCategory(Text.literal("Custom Images"));
+  images.addEntry(e.startTextDescription(Text.literal("Select Custom image mode, choose a local WebP, PNG, JPG, JPEG, GIF or BMP for each region, then Save & Quit. Blank paths retain the original appearance. Item icons follow the unchanged-item delay.")).build());
   for(HudConfig.ImageZone zone:HudConfig.ImageZone.values()){
    var slot=s.image(zone);
    images.addEntry(new ImagePathEntry(Text.literal(zone.label+" image"),slot.file,e.getResetButtonKey(),v->slot.file=ImageFiles.importImage(zone,v,slot.file)));
