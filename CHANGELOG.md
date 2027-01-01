@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.3
+- Fixed file picking on Linux/Flatpak through the XDG Desktop Portal; the picker runs asynchronously and reports validation errors.
+- Added bundled pure Java WebP decoding alongside PNG, JPG, JPEG, GIF and BMP.
+- Improved custom image rendering and cache handling.
+
 ## 1.2.2
 - Fixed unchanged armor item lighting in uku's Armor HUD: durability changes and widget movement no longer restart the RGB delay. Replacing or removing equipment still resets the timer.
 
