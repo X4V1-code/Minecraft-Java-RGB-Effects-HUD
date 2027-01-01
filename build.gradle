@@ -11,6 +11,7 @@ base {
 }
 
 repositories {
+    mavenCentral { content { includeGroupByRegex("com\\.twelvemonkeys.*") } }
     maven { url = 'https://maven.shedaniel.me/' }
     maven { url = 'https://maven.terraformersmc.com/releases/' }
 }
@@ -23,6 +24,12 @@ dependencies {
 
     modImplementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
     modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+    // Pure Java WebP decoder, bundled as nested Fabric libraries for portable use.
+    def tm = '3.15.3'
+    implementation "com.twelvemonkeys.imageio:imageio-webp:${tm}"
+    ['imageio-webp', 'imageio-core', 'imageio-metadata'].each { name -> include "com.twelvemonkeys.imageio:${name}:${tm}" }
+    ['common-lang', 'common-io', 'common-image'].each { name -> include "com.twelvemonkeys.common:${name}:${tm}" }
 }
 
 processResources {
@@ -42,5 +49,5 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 // Include the license and copyright notice in both release artifacts.
-tasks.named("jar") { from("LICENSE") }
-tasks.named("sourcesJar") { from("LICENSE") }
+tasks.named("jar") { from("LICENSE", "THIRD_PARTY_NOTICES.md") }
+tasks.named("sourcesJar") { from("LICENSE", "THIRD_PARTY_NOTICES.md") }
