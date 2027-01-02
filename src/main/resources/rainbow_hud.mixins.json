@@ -3,6 +3,11 @@
   "package": "dev.xavi.rainbowhud.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "ParticleManagerMixin",
+    "BillboardParticleMixin",
+    "BillboardParticleVerticesMixin",
+    "BillboardParticleSubmittableMixin",
+    "SodiumParticleGradientMixin",
     "InGameHudMixin",
     "DrawContextMixin",
     "TextStateMixin",

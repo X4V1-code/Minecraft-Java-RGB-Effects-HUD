@@ -30,6 +30,11 @@ public final class ModMenuIntegration implements ModMenuApi {
   lighting.addEntry(e.startColorField(Text.literal("Breathing solid colour"),s.breathingColor).setDefaultValue(0x44d62c).setSaveConsumer(v->s.breathingColor=v).build());
   lighting.addEntry(e.startIntSlider(Text.literal("Breathing period (seconds)"),s.breathingSeconds,1,60).setDefaultValue(4).setSaveConsumer(v->s.breathingSeconds=v).build());
   lighting.addEntry(e.startIntSlider(Text.literal("Breathing minimum brightness (%)"),s.breathingMinBrightness,0,100).setDefaultValue(25).setSaveConsumer(v->s.breathingMinBrightness=v).build());
+  var particles=builder.getOrCreateCategory(Text.literal("Particles"));
+  particles.addEntry(e.startBooleanToggle(Text.literal("Rainbow critical-hit particles"),s.rainbowCritParticles).setDefaultValue(false).setSaveConsumer(v->s.rainbowCritParticles=v).build());
+  particles.addEntry(e.startBooleanToggle(Text.literal("Include enchanted-hit particles"),s.rainbowEnchantedHitParticles).setDefaultValue(true).setSaveConsumer(v->s.rainbowEnchantedHitParticles=v).build());
+  particles.addEntry(e.startIntSlider(Text.literal("Crit particle colour strength (%)"),s.critParticleStrength,0,100).setDefaultValue(100).setSaveConsumer(v->s.critParticleStrength=v).build());
+  particles.addEntry(e.startTextDescription(Text.literal("A continuous moving RGB gradient flows across every crit particle and the whole burst, using the RGB cycle speed independently of the selected HUD mode. Other particles and combat behaviour remain unchanged.")).build());
   var images=builder.getOrCreateCategory(Text.literal("Custom Images"));
   images.addEntry(e.startTextDescription(Text.literal("Select Custom image mode, choose a local WebP, PNG, JPG, JPEG, GIF or BMP for each region, then Save & Quit. Blank paths retain the original appearance. Item icons follow the unchanged-item delay.")).build());
   for(HudConfig.ImageZone zone:HudConfig.ImageZone.values()){

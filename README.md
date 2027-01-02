@@ -10,6 +10,7 @@ A client-side Fabric mod for Minecraft Java Edition 1.21.11 that adds customisab
 - Adjustable colour, animation speed, gradient wavelength and direction, reactive flash colour and duration, and breathing brightness.
 - Individual switches and opacity controls for supported HUD elements: hotbar, health, hunger, crosshair, chat, tab player list, item counts and F3/debug information.
 - Customisable delay before unchanged hotbar and supported companion-mod items receive the RGB effect.
+- Optional continuous moving RGB gradients across critical-hit particles and the entire burst, with enchanted-hit inclusion and independent colour strength.
 - Preserves the original HUD layout and supported custom crosshair geometry.
 - **Custom image textures:** import local WebP, PNG, JPG/JPEG, GIF or BMP files into six independent HUD regions. Choose Custom image under RGB Mode, pick images, and save. Linux Flatpak uses the desktop file portal.
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.6
+- Fixed invisible crit gradients with Sodium 0.8: its optimized ABGR particle vertex writer receives the same four spatial RGB colours as the vanilla renderer. No performance settings or unrelated particles are changed.
+
+## 1.2.5
+- Replace randomly assigned critical-hit colours with a continuous spatial RGB wave. Four independently coloured vertices form a smooth gradient across each existing particle sprite and the whole burst. Existing toggles, strength, texture, alpha, lighting and physics are preserved.
+
+## 1.2.4
+- Added optional rainbow critical-hit particles, including a separate enchanted-hit option and colour-strength slider. Recolours existing client-side particles without affecting combat or unrelated particles.
+
 ## 1.2.3
 - Fixed file picking on Linux/Flatpak through the XDG Desktop Portal; the picker runs asynchronously and reports validation errors.
 - Added bundled pure Java WebP decoding alongside PNG, JPG, JPEG, GIF and BMP.
